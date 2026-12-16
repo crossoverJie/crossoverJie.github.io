@@ -13,7 +13,6 @@ index_img: https://cdn.jsdelivr.net/gh/crossoverJie/images@main/images/imagesAI%
 
 
 上周末去参加了一场越野赛：
-
 ![](https://cdn.jsdelivr.net/gh/crossoverJie/images@main/images/images20261214180344271.png)
 ![](https://cdn.jsdelivr.net/gh/crossoverJie/images@main/images/imagesbda669eb52090a3c67409b60818331d8.jpg)
 
@@ -86,3 +85,10 @@ index_img: https://cdn.jsdelivr.net/gh/crossoverJie/images@main/images/imagesAI%
 AI 迭代再快也不能帮我锻炼身体，替我们睡觉、喝水，与其卷一个快速迭代的 AI，不如把精力放在对我们长期有用的身体健康上。
 
 至少目前具身智能还没有发展到可以在现实生活中帮我们干活，我们也没有到赛博朋克那样的可以随意更换义肢，不管 AI 如何发展都得要以人为本，人不存在了 AI 再牛逼也没啥用了。
+
+
+而且在身体上的每一次投入都可以换来回报，只是回报周期会稍微长一点。
+
+比如以前我绝对不能想象自己可以完赛一个 30km 的越野赛，拉起十几个引体向上，俯卧撑、深蹲这些也不在话下。
+
+当你坚持三个月到半年看到自己身体上的变化，就会后悔，后悔为什么没有早点行动起来。
