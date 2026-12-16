@@ -31,7 +31,7 @@
 <meta property="og:image" content="https://s2.loli.net/2023/10/19/IjckD8GK2pzXfyn.png">
 <meta property="og:image" content="https://s2.loli.net/2023/10/19/7beuKWadX8M9y5c.png">
 <meta property="article:published_time" content="2023-10-19T10:58:44.000Z">
-<meta property="article:modified_time" content="2026-12-03T13:50:42.346Z">
+<meta property="article:modified_time" content="2026-12-16T07:43:11.434Z">
 <meta property="article:author" content="crossoverJie">
 <meta property="article:tag" content="client-go">
 <meta name="twitter:card" content="summary_large_image">
@@ -379,7 +379,7 @@
 <span id="more"></span>
 
 <h1 id="方案-1"><a href="#方案-1" class="headerlink" title="方案 1"></a>方案 1</h1><p>因为我们不同环境的 Pod 数不少，不可能手动一个个重启；之前也做过类似的操作：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">kubectl delete --all pods --namespace=dev<br></code></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">kubectl delete <span class="hljs-attr">--all</span> pods <span class="hljs-attr">--namespace</span>=dev<br></code></pre></td></tr></table></figure>
 <p>这样可以一键将 dev 这个命名空间下的 Pod 删掉，kubernetes 之后会自动将这些 Pod 重启，保证和应用的可用性。</p>
 <p>但这有个大问题是对 <code>kubernetes</code> 的调度压力较大，一般一个 <code>namespace</code> 下少说也是几百个 Pod，全部需要重新调度启动对 <code>kubernetes</code> 的负载会很高，稍有不慎就会有严重的后果。</p>
 <p>所以当时我的第一版方案是遍历所有的  deployment，删除一个 Pod 后休眠 5 分钟再删下一个，伪代码如下：</p>
@@ -408,7 +408,7 @@
 
 <p>看的出来代码是比较多的。</p>
 <h1 id="最终方案"><a href="#最终方案" class="headerlink" title="最终方案"></a>最终方案</h1><p>有没有更简单的方法呢，当我把上述的方案和领导沟通后他人都傻了，这也太复杂了：<code>kubectl</code> 不是有一个直接滚动重启的命令吗。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs bash">❯ k rollout -h<br>Manage the rollout of one or many resources.<br><br>Available Commands:<br>  <span class="hljs-built_in">history</span>       View rollout <span class="hljs-built_in">history</span><br>  pause         Mark the provided resource as paused<br>  restart       Restart a resource<br>  resume        Resume a paused resource<br>  status        Show the status of the rollout<br>  undo          Undo a previous rollout<br></code></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs bash">❯ k rollout <span class="hljs-attr">-h</span><br>Manage the rollout of one or many resources.<br><br>Available Commands:<br>  <span class="hljs-built_in">history</span>       View rollout <span class="hljs-built_in">history</span><br>  pause         Mark the provided resource as paused<br>  restart       Restart a resource<br>  resume        Resume a paused resource<br>  status        Show the status of the rollout<br>  undo          Undo a previous rollout<br></code></pre></td></tr></table></figure>
 
 <p><code>kubectl rollout restart deployment/abc</code><br>使用这个命令可以将 <code>abc</code> 这个 <code>deployment</code> 进行滚动更新，这个更新操作发生在  kubernetes 的服务端，执行的步骤和方案二差不多，只是 kubernetes 实现的比我的更加严谨。</p>
 <p>后来我在查看 <code>Istio</code> 的官方升级指南中也是提到了这个命令：<br><img src="https://s2.loli.net/2023/10/19/IjckD8GK2pzXfyn.png" srcset="/img/loading.gif" lazyload alt="image.png"></p>

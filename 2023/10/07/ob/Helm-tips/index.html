@@ -30,7 +30,7 @@
 <meta property="og:image" content="https://s2.loli.net/2023/10/08/ig4koZIFlUT5Bt1.png">
 <meta property="og:image" content="https://s2.loli.net/2023/10/08/V1k5gdhLASfq9JR.png">
 <meta property="article:published_time" content="2023-10-07T20:36:14.000Z">
-<meta property="article:modified_time" content="2026-12-03T13:50:42.343Z">
+<meta property="article:modified_time" content="2026-12-16T07:43:11.430Z">
 <meta property="article:author" content="crossoverJie">
 <meta property="article:tag" content="CloudNative">
 <meta name="twitter:card" content="summary_large_image">
@@ -376,12 +376,12 @@
                 <p><img src="https://s2.loli.net/2023/10/08/9HKS1lNqyGMson5.png" srcset="/img/loading.gif" lazyload alt="Helm tips.png"></p>
 <h1 id="背景"><a href="#背景" class="headerlink" title="背景"></a>背景</h1><p><code>Helm</code> 是一个 <strong>Kubernetes</strong> 的包管理工具，有点类似于 <code>Mac</code> 上的 <code>brew</code>，<code>Python</code> 中的 <code>PIP</code>；可以很方便的帮我们直接在 <code>kubernetes</code> 中安装某个应用。</p>
 <p>比如我们可以直接使用以下命令方便的在 k8s 集群安装和卸载 <code>MySQL</code>：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm install my-sql oci://registry-1.docker.io/bitnamicharts/mysql -n mysql<br><br>helm uninstall my-mysql -n mysql<br></code></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm install my-sql oci://registry-1.docker.io/bitnamicharts/mysql <span class="hljs-attr">-n</span> mysql<br><br>helm uninstall my-mysql <span class="hljs-attr">-n</span> mysql<br></code></pre></td></tr></table></figure>
 
 <span id="more"></span>
 <p>对于一些复杂的应用使用 Helm 一键安装会更简单，以 Pulsar 举例：<br><img src="https://s2.loli.net/2023/10/08/ig4koZIFlUT5Bt1.png" srcset="/img/loading.gif" lazyload alt="image.png"><br>它有着多个组件，比如 bookkeeper、zookeeper、broker、proxy 等，各个组件还有着依赖关系。</p>
 <p>如果我们手动安装流程会比较繁琐，而使用 Helm 时便非常简单：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm repo add apache https://pulsar.apache.org/charts<br><br>helm install my-pulsar apache/pulsar --version 3.0.0 -n pulsar<br></code></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm repo add apache https://pulsar.apache.org/charts<br><br>helm install my-pulsar apache/pulsar <span class="hljs-attr">--version</span> 3.0.0 <span class="hljs-attr">-n</span> pulsar<br></code></pre></td></tr></table></figure>
 
 <blockquote>
 <p>当然他也只是帮我们生成了部署所需要的 yaml 文件，也没有太多黑科技。</p>
@@ -389,7 +389,7 @@
 <h1 id="升级"><a href="#升级" class="headerlink" title="升级"></a>升级</h1><p>看似简单的工具我在实际线上使用的时候也踩过一个坑，最大的一个问题就是某次升级 Pulsar 的时候生成的 yaml 文件是空的，导致整个集群被删除了😭。</p>
 <p>还好最后使用 <code>helm  rollback version</code> 将集群恢复过来了，我们的持久化数据也还在。</p>
 <p>而出现这个问题的原因是我执行了下面这个命令：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm upgrade pulsar ./charts/pulsar --version 2.9.2 -f charts/pulsar/values-2.10.3.yaml -n pulsar<br></code></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">helm upgrade pulsar ./charts/pulsar <span class="hljs-attr">--version</span> 2.9.2 <span class="hljs-attr">-f</span> charts/pulsar/values-2.10.3.yaml <span class="hljs-attr">-n</span> pulsar<br></code></pre></td></tr></table></figure>
 
 <p>我们是将 <code>pulsar</code> 的 <code>Helm-Chart</code> 源码下载到本地，然后修改 <code>value.yaml</code> 的方式执行升级的。</p>
 <p>当时执行命令的时候没有注意，在一个没有 <code>values-2.10.3.yaml</code> 文件的目录下执行的，导致生成的 <code>yaml</code> 文件是空的，也就导致 k8s 在 <code>pulsar</code> 这个 <code>namespace</code> 下删除了所有的资源。</p>
